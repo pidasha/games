@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural Network Visualization</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0014;
+      color: #c0c0e0;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    #ui-overlay {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #ui-overlay > * {
+      pointer-events: auto;
+    }
+
+    .panel {
+      background: rgba(10, 0, 30, 0.85);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(10px);
+      min-width: 220px;
+    }
+
+    .panel h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #00ffff;
+      margin-bottom: 10px;
+      opacity: 0.8;
+    }
+
+    .panel label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 8px;
+      color: #8888cc;
+    }
+
+    .panel label span {
+      min-width: 28px;
+      text-align: right;
+      color: #00ccff;
+      font-size: 10px;
+    }
+
+    .panel input[type="range"] {
+      width: 90px;
+      margin: 0 8px;
+      accent-color: #00ffff;
+      height: 3px;
+    }
+
+    .btn {
+      background: rgba(0, 255, 255, 0.08);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      color: #00ccff;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+
+    .btn:hover {
+      background: rgba(0, 255, 255, 0.15);
+      border-color: rgba(0, 255, 255, 0.6);
+    }
+
+    #info-panel {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      z-index: 10;
+    }
+
+    #info-panel .panel {
+      font-size: 10px;
+      color: #6666aa;
+    }
+
+    #info-panel .stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    #info-panel .stat-value {
+      color: #00ccff;
+    }
+
+    #node-tooltip {
+      position: absolute;
+      display: none;
+      background: rgba(10, 0, 30, 0.9);
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 10px;
+      color: #00ccff;
+      pointer-events: none;
+      z-index: 20;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="ui-overlay">
+    <div class="panel">
+      <h2>Neural Network</h2>
+      <label>
+        Layers
+        <input type="range" id="ctrl-layers" min="2" max="8" value="4" step="1">
+        <span id="val-layers">4</span>
+      </label>
+      <label>
+        Nodes/Layer
+        <input type="range" id="ctrl-nodes" min="2" max="12" value="6" step="1">
+        <span id="val-nodes">6</span>
+      </label>
+      <label>
+        Pulse Speed
+        <input type="range" id="ctrl-speed" min="1" max="10" value="5" step="1">
+        <span id="val-speed">5</span>
+      </label>
+      <label>
+        Connection Density
+        <input type="range" id="ctrl-density" min="20" max="100" value="70" step="5">
+        <span id="val-density">70%</span>
+      </label>
+      <div>
+        <button class="btn" id="btn-reset">Rebuild</button>
+        <button class="btn" id="btn-fire">Fire Signal</button>
+        <button class="btn" id="btn-theme">Theme</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="info-panel">
+    <div class="panel">
+      <div class="stat"><span>Nodes</span><span class="stat-value" id="stat-nodes">0</span></div>
+      <div class="stat"><span>Connections</span><span class="stat-value" id="stat-conns">0</span></div>
+      <div class="stat"><span>Active Signals</span><span class="stat-value" id="stat-signals">0</span></div>
+      <div class="stat"><span>FPS</span><span class="stat-value" id="stat-fps">0</span></div>
+    </div>
+  </div>
+
+  <div id="node-tooltip"></div>
+
+  <script src="network.js"></script>
+</body>
+</html>
